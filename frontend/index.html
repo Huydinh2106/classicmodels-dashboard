@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ClassicModels Analytics Dashboard - Tìm kiếm, thống kê doanh thu theo khách hàng, thời gian, mặt hàng với pivot table và charts">
+  <title>ClassicModels Analytics</title>
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  
+  <!-- jQuery (required by PivotTable.js) -->
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+  
+  <!-- jQuery UI (required for PivotTable.js drag-and-drop) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jquery-ui-dist@1.13.2/jquery-ui.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/jquery-ui-dist@1.13.2/jquery-ui.min.js"></script>
+  
+  <!-- PivotTable.js -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pivottable@2.23.0/dist/pivot.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/pivottable@2.23.0/dist/pivot.min.js"></script>
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo"><i data-lucide="car" class="icon-lg"></i></div>
+        <div>
+          <div class="sidebar-title">ClassicModels</div>
+          <div class="sidebar-subtitle">Analytics Dashboard</div>
+        </div>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <div class="nav-section-title">Tổng quan</div>
+          <div class="nav-item active" data-page="dashboard" id="nav-dashboard">
+            <span class="nav-item-icon"><i data-lucide="layout-dashboard"></i></span>
+            <span>Dashboard</span>
+          </div>
+        </div>
+        
+        <div class="nav-section">
+          <div class="nav-section-title">Tìm kiếm</div>
+          <div class="nav-item" data-page="search-customers" id="nav-search-customers">
+            <span class="nav-item-icon"><i data-lucide="users"></i></span>
+            <span>Khách hàng</span>
+          </div>
+          <div class="nav-item" data-page="search-products" id="nav-search-products">
+            <span class="nav-item-icon"><i data-lucide="package"></i></span>
+            <span>Sản phẩm</span>
+          </div>
+          <div class="nav-item" data-page="search-orders" id="nav-search-orders">
+            <span class="nav-item-icon"><i data-lucide="clipboard-list"></i></span>
+            <span>Đơn hàng</span>
+          </div>
+        </div>
+        
+        <div class="nav-section">
+          <div class="nav-section-title">Thống kê</div>
+          <div class="nav-item" data-page="charts" id="nav-charts">
+            <span class="nav-item-icon"><i data-lucide="bar-chart-3"></i></span>
+            <span>Biểu đồ</span>
+          </div>
+          <div class="nav-item" data-page="pivot" id="nav-pivot">
+            <span class="nav-item-icon"><i data-lucide="table-2"></i></span>
+            <span>Pivot Table</span>
+          </div>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+      
+      <!-- ========== DASHBOARD ========== -->
+      <section class="section active" id="page-dashboard">
+        <div class="page-header">
+          <h1 class="page-title">Dashboard</h1>
+          <p class="page-description">Tổng quan hệ thống ClassicModels</p>
+        </div>
+        <div class="page-body">
+          <div class="stats-grid" id="dashboard-stats">
+            <div class="stat-card">
+              <div class="stat-icon purple"><i data-lucide="users"></i></div>
+              <div class="stat-info">
+                <div class="stat-label">Khách hàng</div>
+                <div class="stat-value" id="stat-customers">
+                  <div class="loading-skeleton" style="width:80px;height:28px"></div>
+                </div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon blue"><i data-lucide="clipboard-list"></i></div>
+              <div class="stat-info">
+                <div class="stat-label">Đơn hàng</div>
+                <div class="stat-value" id="stat-orders">
+                  <div class="loading-skeleton" style="width:80px;height:28px"></div>
+                </div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon teal"><i data-lucide="package"></i></div>
+              <div class="stat-info">
+                <div class="stat-label">Sản phẩm</div>
+                <div class="stat-value" id="stat-products">
+                  <div class="loading-skeleton" style="width:80px;height:28px"></div>
+                </div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon amber"><i data-lucide="dollar-sign"></i></div>
+              <div class="stat-info">
+                <div class="stat-label">Tổng doanh thu</div>
+                <div class="stat-value" id="stat-revenue">
+                  <div class="loading-skeleton" style="width:120px;height:28px"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <!-- Revenue by Time Chart -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i data-lucide="trending-up" class="icon-inline"></i> Doanh thu theo thời gian</div>
+              </div>
+              <div class="card-body">
+                <div class="chart-container">
+                  <canvas id="dashboard-revenue-chart"></canvas>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Order Status Chart -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i data-lucide="pie-chart" class="icon-inline"></i> Trạng thái đơn hàng</div>
+              </div>
+              <div class="card-body">
+                <div class="chart-container" style="max-height:300px;display:flex;align-items:center;justify-content:center;">
+                  <canvas id="dashboard-status-chart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Orders -->
+          <div class="card" style="margin-top:20px">
+            <div class="card-header">
+              <div class="card-title"><i data-lucide="clock" class="icon-inline"></i> Đơn hàng gần đây</div>
+            </div>
+            <div class="card-body" style="padding:0">
+              <div class="table-container">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Mã đơn</th>
+                      <th>Khách hàng</th>
+                      <th>Ngày đặt</th>
+                      <th>Trạng thái</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashboard-recent-orders">
+                    <tr><td colspan="4" class="loading-overlay"><div class="spinner"></div></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== SEARCH CUSTOMERS ========== -->
+      <section class="section" id="page-search-customers">
+        <div class="page-header">
+          <h1 class="page-title">Tìm kiếm Khách hàng</h1>
+          <p class="page-description">Tìm và lọc khách hàng theo tên, quốc gia, hạn mức tín dụng</p>
+        </div>
+        <div class="page-body">
+          <div class="filter-bar">
+            <div class="form-group" style="flex:2">
+              <label class="form-label">Tìm kiếm</label>
+              <div class="search-box">
+                <span class="search-icon"><i data-lucide="search"></i></span>
+                <input type="text" class="form-control" id="customer-search" placeholder="Tên khách hàng, liên hệ, SĐT...">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Quốc gia</label>
+              <select class="form-control" id="customer-country">
+                <option value="">Tất cả</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Credit từ</label>
+              <input type="number" class="form-control" id="customer-min-credit" placeholder="Min">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Credit đến</label>
+              <input type="number" class="form-control" id="customer-max-credit" placeholder="Max">
+            </div>
+            <div class="form-group">
+              <button class="btn btn-primary" id="customer-search-btn"><i data-lucide="search" class="icon-btn"></i> Tìm kiếm</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-body" style="padding:0">
+              <div class="table-container">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Mã KH</th>
+                      <th>Tên khách hàng</th>
+                      <th>Liên hệ</th>
+                      <th>SĐT</th>
+                      <th>Quốc gia</th>
+                      <th>Credit Limit</th>
+                      <th>NV phụ trách</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="customer-table-body">
+                    <tr><td colspan="8" class="loading-overlay"><div class="spinner"></div></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="pagination" id="customer-pagination" style="padding:12px 20px"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== SEARCH PRODUCTS ========== -->
+      <section class="section" id="page-search-products">
+        <div class="page-header">
+          <h1 class="page-title">Tìm kiếm Sản phẩm</h1>
+          <p class="page-description">Tìm sản phẩm theo tên, dòng sản phẩm, khoảng giá</p>
+        </div>
+        <div class="page-body">
+          <div class="filter-bar">
+            <div class="form-group" style="flex:2">
+              <label class="form-label">Tìm kiếm</label>
+              <div class="search-box">
+                <span class="search-icon"><i data-lucide="search"></i></span>
+                <input type="text" class="form-control" id="product-search" placeholder="Tên sản phẩm, nhà cung cấp...">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Dòng sản phẩm</label>
+              <select class="form-control" id="product-line-filter">
+                <option value="">Tất cả</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Giá từ ($)</label>
+              <input type="number" class="form-control" id="product-min-price" placeholder="Min">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Giá đến ($)</label>
+              <input type="number" class="form-control" id="product-max-price" placeholder="Max">
+            </div>
+            <div class="form-group">
+              <button class="btn btn-primary" id="product-search-btn"><i data-lucide="search" class="icon-btn"></i> Tìm kiếm</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-body" style="padding:0">
+              <div class="table-container">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Mã SP</th>
+                      <th>Tên sản phẩm</th>
+                      <th>Dòng SP</th>
+                      <th>Scale</th>
+                      <th>Nhà cung cấp</th>
+                      <th>Tồn kho</th>
+                      <th>Giá mua</th>
+                      <th>MSRP</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="product-table-body">
+                    <tr><td colspan="9" class="loading-overlay"><div class="spinner"></div></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="pagination" id="product-pagination" style="padding:12px 20px"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== SEARCH ORDERS ========== -->
+      <section class="section" id="page-search-orders">
+        <div class="page-header">
+          <h1 class="page-title">Tìm kiếm Đơn hàng</h1>
+          <p class="page-description">Tìm đơn hàng theo ngày, trạng thái, khách hàng</p>
+        </div>
+        <div class="page-body">
+          <div class="filter-bar">
+            <div class="form-group">
+              <label class="form-label">Từ ngày</label>
+              <input type="date" class="form-control" id="order-start-date">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Đến ngày</label>
+              <input type="date" class="form-control" id="order-end-date">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Trạng thái</label>
+              <select class="form-control" id="order-status-filter">
+                <option value="">Tất cả</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Mã khách hàng</label>
+              <input type="number" class="form-control" id="order-customer-filter" placeholder="Mã KH">
+            </div>
+            <div class="form-group">
+              <button class="btn btn-primary" id="order-search-btn"><i data-lucide="search" class="icon-btn"></i> Tìm kiếm</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-body" style="padding:0">
+              <div class="table-container">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Mã đơn</th>
+                      <th>Khách hàng</th>
+                      <th>Ngày đặt</th>
+                      <th>Ngày yêu cầu</th>
+                      <th>Ngày giao</th>
+                      <th>Trạng thái</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="order-table-body">
+                    <tr><td colspan="7" class="loading-overlay"><div class="spinner"></div></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="pagination" id="order-pagination" style="padding:12px 20px"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== CHARTS ========== -->
+      <section class="section" id="page-charts">
+        <div class="page-header">
+          <h1 class="page-title">Biểu đồ thống kê</h1>
+          <p class="page-description">Phân tích doanh thu theo khách hàng, thời gian, mặt hàng</p>
+        </div>
+        <div class="page-body">
+          <div class="tabs" id="chart-tabs">
+            <button class="tab-btn active" data-chart="revenue-time"><i data-lucide="trending-up" class="icon-btn"></i> Theo thời gian</button>
+            <button class="tab-btn" data-chart="revenue-customer"><i data-lucide="users" class="icon-btn"></i> Theo khách hàng</button>
+            <button class="tab-btn" data-chart="revenue-product"><i data-lucide="package" class="icon-btn"></i> Theo sản phẩm</button>
+            <button class="tab-btn" data-chart="revenue-country"><i data-lucide="globe" class="icon-btn"></i> Theo quốc gia</button>
+            <button class="tab-btn" data-chart="order-status"><i data-lucide="check-circle" class="icon-btn"></i> Trạng thái</button>
+          </div>
+
+          <!-- Chart: Revenue by Time -->
+          <div class="chart-section active" id="chart-revenue-time">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i data-lucide="trending-up" class="icon-inline"></i> Doanh thu theo thời gian</div>
+                <div class="chart-controls">
+                  <button class="btn btn-sm btn-secondary active" data-group="month">Tháng</button>
+                  <button class="btn btn-sm btn-secondary" data-group="quarter">Quý</button>
+                  <button class="btn btn-sm btn-secondary" data-group="year">Năm</button>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="chart-container" style="min-height:400px">
+                  <canvas id="chart-time"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chart: Revenue by Customer -->
+          <div class="chart-section" id="chart-revenue-customer">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i data-lucide="users" class="icon-inline"></i> Top khách hàng theo doanh thu</div>
+                <div class="chart-controls">
+                  <select class="form-control" id="chart-customer-limit" style="width:auto">
+                    <option value="10">Top 10</option>
+                    <option value="20">Top 20</option>
+                    <option value="30">Top 30</option>
+                  </select>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="chart-container" style="min-height:400px">
+                  <canvas id="chart-customer"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chart: Revenue by Product -->
+          <div class="chart-section" id="chart-revenue-product">
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title"><i data-lucide="package" class="icon-inline"></i> Doanh thu theo dòng sản phẩm</div>
+                </div>
+                <div class="card-body">
+                  <div class="chart-container">
+                    <canvas id="chart-productline"></canvas>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title"><i data-lucide="trophy" class="icon-inline"></i> Top sản phẩm bán chạy</div>
+                </div>
+                <div class="card-body">
+                  <div class="chart-container">
+                    <canvas id="chart-top-products"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chart: Revenue by Country -->
+          <div class="chart-section" id="chart-revenue-country">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i data-lucide="globe" class="icon-inline"></i> Doanh thu theo quốc gia</div>
+              </div>
+              <div class="card-body">
+                <div class="chart-container" style="min-height:400px">
+                  <canvas id="chart-country"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chart: Order Status -->
+          <div class="chart-section" id="chart-order-status">
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title"><i data-lucide="pie-chart" class="icon-inline"></i> Phân bổ trạng thái đơn hàng</div>
+                </div>
+                <div class="card-body">
+                  <div class="chart-container" style="display:flex;align-items:center;justify-content:center;">
+                    <canvas id="chart-status-pie"></canvas>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title"><i data-lucide="dollar-sign" class="icon-inline"></i> Doanh thu theo trạng thái</div>
+                </div>
+                <div class="card-body">
+                  <div class="chart-container">
+                    <canvas id="chart-status-revenue"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== PIVOT TABLE ========== -->
+      <section class="section" id="page-pivot">
+        <div class="page-header">
+          <h1 class="page-title">Pivot Table</h1>
+          <p class="page-description">Bảng phân tích xoay chiều - kéo thả trường để phân tích dữ liệu</p>
+        </div>
+        <div class="page-body">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i data-lucide="table-2" class="icon-inline"></i> Pivot Table - Phân tích doanh thu</div>
+              <div class="chart-controls">
+                <button class="btn btn-sm btn-secondary" id="pivot-reset"><i data-lucide="refresh-cw" class="icon-btn"></i> Reset</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="pivot-container" id="pivot-output">
+                <div class="loading-overlay"><div class="spinner"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Detail Panel (Slide-over) -->
+  <div class="detail-panel-overlay" id="detail-overlay"></div>
+  <div class="detail-panel" id="detail-panel">
+    <div class="detail-header">
+      <h2 style="font-size:16px" id="detail-title">Chi tiết</h2>
+      <button class="btn btn-icon btn-secondary" id="detail-close"><i data-lucide="x"></i></button>
+    </div>
+    <div class="detail-body" id="detail-body"></div>
+  </div>
+
+  <!-- Chatbot -->
+  <button class="chatbot-toggle" id="chatbot-toggle" title="Chat hỏi đáp"><i data-lucide="message-circle"></i></button>
+  <div class="chatbot-window" id="chatbot-window">
+    <div class="chatbot-header">
+      <div class="chatbot-avatar"><i data-lucide="bot"></i></div>
+      <div class="chatbot-header-info">
+        <h3>ClassicModels Bot</h3>
+        <p>Hỏi đáp về dữ liệu</p>
+      </div>
+    </div>
+    <div class="chatbot-messages" id="chatbot-messages">
+      <!-- Messages will be inserted here -->
+    </div>
+    <div class="chatbot-input">
+      <input type="text" id="chatbot-input" placeholder="Hỏi về dữ liệu..." autocomplete="off">
+      <button id="chatbot-send"><i data-lucide="send"></i></button>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/api.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/pivot.js"></script>
+  <script src="js/chatbot.js"></script>
+  <script src="js/app.js"></script>
+  <script>lucide.createIcons();</script>
+</body>
+</html>
